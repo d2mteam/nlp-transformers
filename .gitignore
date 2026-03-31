@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data, checkpoints and outputs
+/data/
+/runs/
+*.pt
+*.pth
+
+# Secrets and editors
+.env
+.idea/
+.vscode/
