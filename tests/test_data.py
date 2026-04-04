@@ -1,5 +1,6 @@
 import pytest
 
+from vnsum.data.dataset import Collator
 from vnsum.data.segment import desegment, readable, segment, segment_with_entities
 from vnsum.data.tokenizer import BOS_ID, EOS_ID, PAD_ID, UNK_ID, load_tokenizer, train_tokenizer
 
@@ -21,6 +22,15 @@ def test_tokenizer_round_trip(tokenizer, tmp_path):
     ids = loaded.encode(TEXTS[0]).ids
     assert UNK_ID not in ids
     assert loaded.decode([BOS_ID, *ids, EOS_ID, PAD_ID], skip_special_tokens=True) == TEXTS[0]
+
+
+def test_collator_truncates_pads_and_adds_special_tokens():
+    batch = Collator(max_source_len=4, max_summary_len=4)(
+        [([5, 6, 7, 8, 9], [5, 6, 7], [1, 0, 0, 1, 1]), ([5], [6], [1])]
+    )
+    assert batch.source.tolist() == [[5, 6, 7, 8], [5, PAD_ID, PAD_ID, PAD_ID]]
+    assert batch.target.tolist() == [[BOS_ID, 5, 6, EOS_ID], [BOS_ID, 6, EOS_ID, PAD_ID]]
+    assert batch.entity_mask.tolist() == [[1, 0, 0, 1], [1, 0, 0, 0]]
 
 
 @pytest.mark.parametrize(
