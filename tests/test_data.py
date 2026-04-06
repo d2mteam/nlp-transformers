@@ -1,6 +1,10 @@
+import pandas as pd
 import pytest
+import torch
 
-from vnsum.data.dataset import Collator
+from vnsum.config import DataConfig
+from vnsum.data.dataset import Collator, SummarizationDataset, make_loader
+from vnsum.data.prepare import count_tokens, encode_split, entity_mask, split_path
 from vnsum.data.segment import desegment, readable, segment, segment_with_entities
 from vnsum.data.tokenizer import BOS_ID, EOS_ID, PAD_ID, UNK_ID, load_tokenizer, train_tokenizer
 
@@ -24,6 +28,26 @@ def test_tokenizer_round_trip(tokenizer, tmp_path):
     assert loaded.decode([BOS_ID, *ids, EOS_ID, PAD_ID], skip_special_tokens=True) == TEXTS[0]
 
 
+def test_entity_mask_marks_overlapping_tokens():
+    offsets = [(0, 3), (3, 6), (6, 8), (8, 12)]
+    assert entity_mask(offsets, [(4, 8)], text_length=12) == [0, 1, 1, 0]
+
+
+def test_encode_split_aligns_entities_with_tokens(tokenizer):
+    text = TEXTS[0]
+    start = text.index("Việt_Nam")
+    frame = pd.DataFrame(
+        {
+            "article": [text],
+            "summary": [text],
+            "entity_spans": [[(0, len("Hà_Nội")), (start, start + len("Việt_Nam"))]],
+        }
+    )
+    row = encode_split(frame, tokenizer).iloc[0]
+    marked = [i for i, flag in zip(row["article_ids"], row["entity_mask"], strict=True) if flag]
+    assert tokenizer.decode(marked).replace(" ", "") == "Hà_NộiViệt_Nam"
+
+
 def test_collator_truncates_pads_and_adds_special_tokens():
     batch = Collator(max_source_len=4, max_summary_len=4)(
         [([5, 6, 7, 8, 9], [5, 6, 7], [1, 0, 0, 1, 1]), ([5], [6], [1])]
@@ -31,6 +55,21 @@ def test_collator_truncates_pads_and_adds_special_tokens():
     assert batch.source.tolist() == [[5, 6, 7, 8], [5, PAD_ID, PAD_ID, PAD_ID]]
     assert batch.target.tolist() == [[BOS_ID, 5, 6, EOS_ID], [BOS_ID, 6, EOS_ID, PAD_ID]]
     assert batch.entity_mask.tolist() == [[1, 0, 0, 1], [1, 0, 0, 0]]
+
+
+def test_dataset_and_token_counts(tokenizer, tmp_path):
+    config = DataConfig(processed_dir=str(tmp_path))
+    frame = pd.DataFrame({"article": TEXTS, "summary": TEXTS, "entity_spans": [[]] * len(TEXTS)})
+    encode_split(frame, tokenizer).to_parquet(split_path(config, "train"))
+
+    dataset = SummarizationDataset(split_path(config, "train"))
+    batches = list(make_loader(dataset, config, batch_size=4, shuffle=True))
+    assert sum(len(batch.source) for batch in batches) == len(TEXTS)
+    assert batches[0].entity_mask.shape == batches[0].source.shape
+
+    counts = count_tokens(config, tokenizer.get_vocab_size())
+    assert counts[BOS_ID] == counts[EOS_ID] == len(TEXTS)
+    assert counts.dtype == torch.long
 
 
 @pytest.mark.parametrize(
