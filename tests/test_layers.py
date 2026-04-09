@@ -1,6 +1,18 @@
 import torch
 
+from vnsum.layers.norm import LayerNorm, RMSNorm
 from vnsum.layers.position import RotaryEmbedding, SinusoidalPositionalEncoding
+
+
+def test_layer_norm_matches_torch():
+    x = torch.randn(2, 5, 16)
+    expected = torch.nn.functional.layer_norm(x, (16,), eps=1e-6)
+    torch.testing.assert_close(LayerNorm(16)(x), expected)
+
+
+def test_rms_norm_gives_unit_rms():
+    y = RMSNorm(16)(7.0 * torch.randn(2, 5, 16))
+    torch.testing.assert_close(y.pow(2).mean(-1), torch.ones(2, 5), atol=1e-4, rtol=0)
 
 
 def test_rope_depends_only_on_relative_distance():
