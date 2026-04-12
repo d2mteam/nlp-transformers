@@ -1,5 +1,7 @@
+import pytest
 import torch
 
+from vnsum.layers.attention import KVCache, MultiHeadAttention
 from vnsum.layers.norm import LayerNorm, RMSNorm
 from vnsum.layers.position import RotaryEmbedding, SinusoidalPositionalEncoding
 
@@ -30,3 +32,24 @@ def test_sinusoidal_offset_continues_the_sequence():
     positions = SinusoidalPositionalEncoding(8, dropout=0.0)
     x = torch.zeros(1, 6, 8)
     torch.testing.assert_close(positions(x)[:, 4:], positions(x[:, 4:], offset=4))
+
+
+@pytest.mark.parametrize("use_rope", [False, True])
+def test_cached_self_attention_equals_full_attention(use_rope):
+    attention = MultiHeadAttention(16, 4, dropout=0.0, use_rope=use_rope)
+    x = torch.randn(2, 6, 16)
+    causal = torch.ones(6, 6, dtype=torch.bool).tril()
+
+    cache = KVCache()
+    steps = [attention(x[:, t : t + 1], cache=cache) for t in range(6)]
+
+    torch.testing.assert_close(torch.cat(steps, dim=1), attention(x, mask=causal))
+
+
+def test_masked_positions_do_not_influence_attention():
+    attention = MultiHeadAttention(16, 4, dropout=0.0)
+    query, context = torch.randn(1, 3, 16), torch.randn(1, 5, 16)
+    mask = torch.tensor([True, True, True, False, False])
+    changed = context.clone()
+    changed[:, 3:] = 100.0
+    torch.testing.assert_close(attention(query, context, mask), attention(query, changed, mask))
