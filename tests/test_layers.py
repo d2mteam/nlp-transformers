@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from vnsum.layers.attention import KVCache, MultiHeadAttention
+from vnsum.layers.mamba import BiMamba, Mamba
 from vnsum.layers.norm import LayerNorm, RMSNorm
 from vnsum.layers.position import RotaryEmbedding, SinusoidalPositionalEncoding
 
@@ -53,3 +54,15 @@ def test_masked_positions_do_not_influence_attention():
     changed = context.clone()
     changed[:, 3:] = 100.0
     torch.testing.assert_close(attention(query, context, mask), attention(query, changed, mask))
+
+
+def test_mamba_is_causal_and_bimamba_is_not():
+    x = torch.randn(1, 8, 32)
+    changed = x.clone()
+    changed[:, 5:] += 1.0
+
+    mamba = Mamba(32)
+    torch.testing.assert_close(mamba(x)[:, :5], mamba(changed)[:, :5])
+
+    bi_mamba = BiMamba(32)
+    assert not torch.allclose(bi_mamba(x)[1][:, :5], bi_mamba(changed)[1][:, :5])
