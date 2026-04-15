@@ -4,6 +4,7 @@ import torch
 from vnsum.layers.attention import KVCache, MultiHeadAttention
 from vnsum.layers.mamba import BiMamba, Mamba
 from vnsum.layers.norm import LayerNorm, RMSNorm
+from vnsum.layers.output import HypersphereHead
 from vnsum.layers.position import RotaryEmbedding, SinusoidalPositionalEncoding
 
 
@@ -66,3 +67,10 @@ def test_mamba_is_causal_and_bimamba_is_not():
 
     bi_mamba = BiMamba(32)
     assert not torch.allclose(bi_mamba(x)[1][:, :5], bi_mamba(changed)[1][:, :5])
+
+
+def test_hypersphere_head_ignores_vector_length():
+    head = HypersphereHead(16, 20)
+    x = torch.randn(3, 16)
+    torch.testing.assert_close(head(x), head(10 * x))
+    assert head(x).abs().max() <= HypersphereHead.MAX_LOGIT
