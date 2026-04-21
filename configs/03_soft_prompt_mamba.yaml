@@ -1,0 +1,10 @@
+# The last encoder layer is a two-way Mamba that passes only the best tokens on.
+extends: 02_improved.yaml
+name: 03_soft_prompt_mamba
+model:
+  encoder_top: soft_prompt_mamba
+  d_ff_top: 798
+  output_head: hypersphere
+decode:
+  freq_penalty: 0.8
+  base_penalty: 1.0

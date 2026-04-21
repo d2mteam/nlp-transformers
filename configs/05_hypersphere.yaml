@@ -1,0 +1,13 @@
+# No Mamba: 02 + tied embeddings, hypersphere head, label smoothing, 11 layers.
+extends: 02_improved.yaml
+name: 05_hypersphere
+model:
+  output_head: hypersphere
+  tie_embeddings: true
+  num_encoder_layers: 11
+  num_decoder_layers: 11
+train:
+  label_smoothing: 0.1
+decode:
+  freq_penalty: 0.4
+  base_penalty: 0.2

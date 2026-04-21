@@ -1,0 +1,11 @@
+# RoPE, RMSNorm and SwiGLU replace the classic parts.
+extends: base.yaml
+name: 02_improved
+model:
+  block: modern
+  d_ff: 1365            # 2/3 of 2048, because SwiGLU has three matrices
+  num_encoder_layers: 6
+  num_decoder_layers: 6
+decode:
+  freq_penalty: 0.8
+  base_penalty: 0.8

@@ -1,0 +1,11 @@
+# Entity scores are added to the token vectors before the two-way Mamba layer.
+extends: 05_hypersphere.yaml
+name: 07_entity_guided_mamba
+model:
+  encoder_top: entity_guided_mamba
+  d_ff_top: 1365
+  num_encoder_layers: 10
+  num_decoder_layers: 10
+decode:
+  freq_penalty: 1.0
+  base_penalty: 1.0

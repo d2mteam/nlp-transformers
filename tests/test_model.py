@@ -1,15 +1,41 @@
+from pathlib import Path
+
 import pytest
 import torch
 
 from conftest import VARIANTS, tiny_config
+from vnsum.config import load_config
 from vnsum.data.tokenizer import PAD_ID
 from vnsum.model.masks import padding_mask, target_mask
-from vnsum.model.seq2seq import Seq2SeqTransformer
+from vnsum.model.seq2seq import Seq2SeqTransformer, count_parameters
+
+CONFIGS = Path(__file__).parent.parent / "configs"
+
+# Printed by the original notebooks for the eight models of the report.
+ORIGINAL_PARAMETER_COUNTS = {
+    "01_baseline": 99_470_496,
+    "02_improved": 99_418_272,
+    "03_soft_prompt_mamba": 99_418_117,
+    "04_entity_gated_mamba": 92_815_877,
+    "05_hypersphere": 99_256_833,
+    "06_entity_gated_mamba_ls": 92_815_877,
+    "07_entity_guided_mamba": 92_816_386,
+    "08_entity_guided_transformer": 99_257_858,
+}
 
 
 def run(model, source, target, entity_mask=None):
     masks = padding_mask(source, PAD_ID), target_mask(target, PAD_ID)
     return model(source, target, *masks, entity_mask)
+
+
+@pytest.mark.parametrize(("name", "expected"), ORIGINAL_PARAMETER_COUNTS.items())
+def test_configs_match_original_parameter_counts(name, expected):
+    config = load_config(CONFIGS / f"{name}.yaml")
+    with torch.device("meta"):  # shapes only, no memory
+        model = Seq2SeqTransformer(config.model)
+    assert config.name == name
+    assert count_parameters(model) == expected
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

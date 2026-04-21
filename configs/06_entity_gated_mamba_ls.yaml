@@ -1,0 +1,8 @@
+# 04 + label smoothing.
+extends: 04_entity_gated_mamba.yaml
+name: 06_entity_gated_mamba_ls
+train:
+  label_smoothing: 0.1
+decode:
+  freq_penalty: 0.8
+  base_penalty: 0.8

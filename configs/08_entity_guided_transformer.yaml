@@ -1,0 +1,9 @@
+# Best model of the report: 05 + entity guidance in the last encoder layer.
+extends: 05_hypersphere.yaml
+name: 08_entity_guided_transformer
+model:
+  encoder_top: entity_guided_attention
+  d_ff_top: 1365
+decode:
+  freq_penalty: 1.0
+  base_penalty: 0.6

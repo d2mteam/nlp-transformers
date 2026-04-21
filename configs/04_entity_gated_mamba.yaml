@@ -1,0 +1,9 @@
+# 03 + named-entity supervision of the gate, tied embeddings, 10 layers.
+extends: 03_soft_prompt_mamba.yaml
+name: 04_entity_gated_mamba
+model:
+  encoder_top: entity_gated_mamba
+  d_ff_top: 1365
+  tie_embeddings: true
+  num_encoder_layers: 10
+  num_decoder_layers: 10

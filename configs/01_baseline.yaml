@@ -1,0 +1,11 @@
+# Original Transformer: sinusoidal positions, LayerNorm, ReLU.
+extends: base.yaml
+name: 01_baseline
+model:
+  block: classic
+  d_ff: 2048
+  num_encoder_layers: 6
+  num_decoder_layers: 6
+decode:
+  freq_penalty: 0.6
+  base_penalty: 1.0
