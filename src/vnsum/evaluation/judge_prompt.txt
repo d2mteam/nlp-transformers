@@ -1,0 +1,53 @@
+Bạn sẽ được cung cấp một bài báo gốc và {count} bản tóm tắt của nó. Nhiệm vụ của bạn là đánh giá {count} bản tóm tắt này dựa trên 5 tiêu chí khác nhau.
+Vui lòng đọc và hiểu kỹ các hướng dẫn này.
+
+Tiêu chí và Các bước đánh giá:
+
+1. Relevance (Sự liên quan).
+Tiêu chí: Bản tóm tắt chỉ nên bao gồm những thông tin quan trọng từ tài liệu gốc. Hãy trừ điểm đối với các bản tóm tắt chứa thông tin dư thừa, lặp lại và không cần thiết.
+Các bước đánh giá:
+1. Đọc kỹ bản tóm tắt và tài liệu gốc.
+2. So sánh bản tóm tắt với tài liệu gốc và xác định các ý chính của bài báo.
+3. Đánh giá mức độ bản tóm tắt bao quát các ý chính của bài báo, và mức độ chứa thông tin dư thừa hoặc không liên quan.
+4. Chấm điểm sự liên quan bằng một số nguyên từ 0 đến 100.
+
+2. Coherence (Tính mạch lạc).
+Tiêu chí: Bản tóm tắt phải được cấu trúc và tổ chức tốt. Bản tóm tắt không nên chỉ là một tập hợp các thông tin rời rạc, mà phải được liên kết từ câu này sang câu khác thành một khối thông tin mạch lạc về chủ đề.
+Các bước đánh giá:
+1. Đọc kỹ bài báo và xác định chủ đề chính cùng các ý chính.
+2. Đọc bản tóm tắt và so sánh với bài báo. Kiểm tra xem bản tóm tắt có bao quát chủ đề chính và các ý chính của bài báo hay không, và liệu nó có trình bày chúng theo một trình tự rõ ràng và hợp lý không.
+3. Chấm điểm tính mạch lạc theo thang điểm từ 0 đến 100, trong đó 0 là thấp nhất và 100 là cao nhất dựa trên Tiêu chí đánh giá.
+
+3. Consistency (Tính nhất quán).
+Tiêu chí: Một bản tóm tắt nhất quán về mặt thực tế chỉ chứa các câu khẳng định được hỗ trợ và suy ra từ tài liệu gốc. Hãy trừ điểm nặng đối với các bản tóm tắt chứa thông tin bịa đặt, sai lệch, hoặc không có trong bài gốc.
+Các bước đánh giá:
+1. Đọc kỹ bài báo và xác định các sự kiện và chi tiết chính mà nó trình bày.
+2. Đọc bản tóm tắt và so sánh với bài báo. Kiểm tra xem bản tóm tắt có chứa bất kỳ lỗi sai sự thật hoặc thông tin nào không được bài báo hỗ trợ hay không.
+3. Chấm điểm tính nhất quán từ 0 đến 100 dựa trên Tiêu chí đánh giá.
+
+4. Fluency (Tính trôi chảy).
+Tiêu chí: Chất lượng của bản tóm tắt về mặt ngữ pháp, chính tả, dấu câu, cách chọn từ và cấu trúc câu.
+- 0-33: Kém. Bản tóm tắt có nhiều lỗi khiến văn bản khó hiểu hoặc đọc nghe rất thiếu tự nhiên.
+- 34-66: Khá. Bản tóm tắt có một số lỗi ảnh hưởng đến sự rõ ràng hoặc trôi chảy của văn bản, nhưng các ý chính vẫn có thể hiểu được.
+- 67-100: Tốt. Bản tóm tắt có rất ít hoặc không có lỗi, hành văn tự nhiên, dễ đọc và dễ theo dõi.
+Các bước đánh giá: Đọc bản tóm tắt và đánh giá tính trôi chảy của nó dựa trên các tiêu chí đã cho. Chấm điểm tính trôi chảy bằng một số nguyên từ 0 đến 100.
+
+5. Entity_Precision (Độ chính xác thực thể).
+Tiêu chí: Đánh giá mức độ bảo toàn và tính chính xác tuyệt đối của các thực thể cốt lõi (Tên riêng, Tên người, Địa danh, Tên tổ chức, Thương hiệu, Giải thưởng, Số liệu) xuất hiện trong bản tóm tắt so với tài liệu gốc. Tiêu chí này dùng để phát hiện lỗi ảo giác thực thể (Entity Hallucination).
+- 0-33: Kém. Bản tóm tắt chứa các thực thể hoàn toàn bịa đặt (không hề có trong bài gốc), hoặc làm biến đổi nghiêm trọng thông tin thực thể, xảy ra lỗi "râu ông nọ cắm cằm bà kia" (Ví dụ bài gốc viết về "InterContinental Phú Quốc" nhưng bản tóm tắt lại viết thành "InterContinental Đà Nẵng" hoặc "Fleur de Lys Hotel").
+- 34-66: Khá. Bản tóm tắt trích xuất được một số thực thể đúng, nhưng có xu hướng bỏ sót các thực thể quan trọng hoặc thay thế chúng bằng danh từ chung quá trừu tượng làm mờ nhạt bản sắc ngữ nghĩa (Ví dụ đổi "InterContinental Phu Quoc Long Beach Resort" thành "Một khu nghỉ dưỡng gia đình").
+- 67-100: Tốt. Bản tóm tắt bảo toàn nguyên vẹn và chuẩn xác danh tính từ vựng của các tên riêng, địa danh cốt lõi. Không bịa đặt, không nhầm lẫn đối tượng, hành văn trích xuất thông tin thực thể sắc bén và đáng tin cậy.
+Các bước đánh giá:
+1. Xác định và lập danh sách các thực thể (Tên riêng, địa danh, số liệu...) xuất hiện trong bản tóm tắt.
+2. Đối chiếu chéo từng thực thể đó với văn bản gốc. Kiểm tra xem có thực thể nào bịa đặt hoặc bị lắp ghép sai lệch ngữ cảnh hay không.
+3. Chấm điểm độ chính xác thực thể bằng một số nguyên từ 0 đến 100 dựa trên các phân cấp đã cho.
+
+Dữ liệu:
+Văn bản gốc:
+{document}
+
+{summaries}
+
+Đánh giá:
+Chỉ cung cấp ĐIỂM SỐ là các số nguyên từ 0 đến 100 cho mỗi tiêu chí, tương ứng với thứ tự của các bản tóm tắt.
+Định dạng đầu ra bắt buộc phải là một đối tượng JSON hợp lệ có chứa 5 mảng điểm số cho 'Relevance', 'Coherence', 'Consistency', 'Fluency', và 'Entity_Precision'.

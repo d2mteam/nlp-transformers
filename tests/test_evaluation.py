@@ -1,5 +1,7 @@
+import pandas as pd
 import pytest
 
+from vnsum.evaluation import judge as judge_module
 from vnsum.evaluation.metrics import (
     evaluate_predictions,
     inter_distinct,
@@ -28,3 +30,32 @@ def test_empty_prediction_is_scored_not_dropped():
     references = ["trời mưa", "hoa nở rộ mùa thu"]
     scores = evaluate_predictions(["", references[1]], references, sources=["a", "b"])
     assert scores["ROUGE-1"] == pytest.approx(50)
+
+
+@pytest.fixture
+def frame():
+    columns = {"source": ["bài 1", "bài 2"], "reference": ["r", "r"]}
+    return pd.DataFrame({**columns, "a": ["x", "y"], "b": ["z", "t"]})
+
+
+def test_judge_averages_scores(frame):
+    def judge(prompt):
+        assert "bài" in prompt and "Bản tóm tắt 2:" in prompt
+        return {name: [80, 40] for name in judge_module.CRITERIA}
+
+    table = judge_module.summarize_scores(judge_module.run_judge(frame, ["a", "b"], judge, pause=0))
+    assert table.loc["a", "Fluency"] == 80
+    assert table.loc["b", "Fluency"] == 40
+    assert table.loc["a", "Articles"] == 2
+
+
+def test_failed_judge_requests_are_left_out(frame, capsys):
+    def judge(prompt):
+        if "bài 1" in prompt:
+            raise ConnectionError("offline")
+        return {name: [90, 10] for name in judge_module.CRITERIA}
+
+    scores = judge_module.run_judge(frame, ["a", "b"], judge, pause=0)
+    assert set(scores["score"]) == {90, 10}
+    assert judge_module.summarize_scores(scores).loc["a", "Articles"] == 1
+    assert "1 request(s) failed" in capsys.readouterr().out
