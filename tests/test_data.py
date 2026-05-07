@@ -28,6 +28,11 @@ def test_tokenizer_round_trip(tokenizer, tmp_path):
     assert loaded.decode([BOS_ID, *ids, EOS_ID, PAD_ID], skip_special_tokens=True) == TEXTS[0]
 
 
+def test_missing_tokenizer_points_to_prepare(tmp_path):
+    with pytest.raises(FileNotFoundError, match="vnsum prepare"):
+        load_tokenizer(tmp_path / "tokenizer.json")
+
+
 def test_entity_mask_marks_overlapping_tokens():
     offsets = [(0, 3), (3, 6), (6, 8), (8, 12)]
     assert entity_mask(offsets, [(4, 8)], text_length=12) == [0, 1, 1, 0]

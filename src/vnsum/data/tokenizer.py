@@ -26,6 +26,8 @@ def train_tokenizer(texts: Iterable[str], vocab_size: int) -> Tokenizer:
 
 
 def load_tokenizer(path: str | Path) -> Tokenizer:
+    if not Path(path).exists():
+        raise FileNotFoundError(f"{path} does not exist, run `vnsum prepare` first")
     tokenizer = Tokenizer.from_file(str(path))
     ids = [tokenizer.token_to_id(token) for token in SPECIAL_TOKENS]
     if ids != [PAD_ID, UNK_ID, BOS_ID, EOS_ID]:

@@ -225,7 +225,7 @@ def _build_parser() -> argparse.ArgumentParser:
     command.add_argument("--ascii-rouge", action="store_true", help="ROUGE as in the report")
     command.add_argument("--output", help="also save the table as CSV")
 
-    command = add("judge", judge_command, "score summaries with Gemini")
+    command = add("judge", judge_command, "score summaries with Gemini (needs the judge extra)")
     command.add_argument("predictions", nargs="+", help="files written by `vnsum predict`")
     command.add_argument("--model", default="gemini-3.1-flash-lite")
     command.add_argument("--samples", type=int, default=100, help="number of articles")
