@@ -85,7 +85,11 @@ def tune_command(args: argparse.Namespace) -> None:
                 "Inter-distinct": inter_distinct(texts),
             }
         )
-    print(pd.DataFrame(rows).sort_values("ROUGE-L", ascending=False).to_string(index=False))
+    table = pd.DataFrame(rows).sort_values("ROUGE-L", ascending=False)
+    print(table.to_string(index=False))
+    if args.output:
+        table.to_csv(args.output, index=False)
+        print(f"\nsaved to {args.output}")
 
 
 def predict_command(args: argparse.Namespace) -> None:
@@ -94,7 +98,8 @@ def predict_command(args: argparse.Namespace) -> None:
 
     summarizer = Summarizer(args.checkpoint, args.device)
     path = split_path(summarizer.config.data, args.split)
-    predictions = summarizer.predict_split(path, args.limit, args.batch_size)
+    penalty = summarizer.make_penalty(args.freq_penalty, args.base_penalty)
+    predictions = summarizer.predict_split(path, penalty, args.limit, args.batch_size)
     output = args.output or Path(args.checkpoint).parent / f"predictions_{args.split}.parquet"
     predictions.to_parquet(output, index=False)
     print(f"wrote {len(predictions)} rows to {output}")
@@ -105,7 +110,9 @@ def summarize_command(args: argparse.Namespace) -> None:
 
     text = args.text or Path(args.file).read_text(encoding="utf-8")
     summarizer = Summarizer(args.checkpoint, args.device)
-    penalty = None if args.no_penalty else summarizer.make_penalty()
+    penalty = summarizer.make_penalty(args.freq_penalty, args.base_penalty)
+    if args.no_penalty:
+        penalty = None
     print(summarizer.summarize_text(text, penalty))
 
 
@@ -186,6 +193,10 @@ def _build_parser() -> argparse.ArgumentParser:
         command.add_argument("--checkpoint", required=True, help="best.pt of a run")
         add_device(command)
 
+    def add_penalty(command: argparse.ArgumentParser) -> None:
+        for name in ("--freq-penalty", "--base-penalty"):
+            command.add_argument(name, type=float, help="default: value in the training config")
+
     def add_device(command: argparse.ArgumentParser) -> None:
         default = "cuda" if torch.cuda.is_available() else "cpu"
         command.add_argument("--device", default=default)
@@ -204,9 +215,11 @@ def _build_parser() -> argparse.ArgumentParser:
     command.add_argument("--grid", type=float, nargs="+", default=[0.2, 0.4, 0.6, 0.8, 1.0])
     command.add_argument("--limit", type=int, default=64, help="number of articles")
     command.add_argument("--batch-size", type=int)
+    command.add_argument("--output", help="also save the table as CSV")
 
     command = add("predict", predict_command, "summarise a whole split")
     add_model(command)
+    add_penalty(command)
     command.add_argument("--split", default="test", choices=["train", "val", "test"])
     command.add_argument("--limit", type=int, help="only the first N articles")
     command.add_argument("--batch-size", type=int)
@@ -214,6 +227,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     command = add("summarize", summarize_command, "summarise one article")
     add_model(command)
+    add_penalty(command)
     source = command.add_mutually_exclusive_group(required=True)
     source.add_argument("--text")
     source.add_argument("--file")

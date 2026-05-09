@@ -61,7 +61,11 @@ class Summarizer:
         return readable(self._decode_batch([ids], penalty)[0])
 
     def predict_split(
-        self, path: str | Path, limit: int | None = None, batch_size: int | None = None
+        self,
+        path: str | Path,
+        penalty: GTFPenalty,
+        limit: int | None = None,
+        batch_size: int | None = None,
     ) -> pd.DataFrame:
         """Summaries of a prepared split, with plain greedy decoding and with the penalty."""
         frame = pd.read_parquet(path, columns=["article", "summary", "article_ids"])
@@ -73,7 +77,7 @@ class Summarizer:
                 "source": [desegment(text) for text in frame["article"]],
                 "reference": [desegment(text) for text in frame["summary"]],
                 "greedy": self.summarize_ids(ids, None, batch_size),
-                "penalty": self.summarize_ids(ids, self.make_penalty(), batch_size),
+                "penalty": self.summarize_ids(ids, penalty, batch_size),
             }
         )
 
