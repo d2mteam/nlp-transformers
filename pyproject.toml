@@ -17,7 +17,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-bertscore = ["bert-score>=0.3.13"]
+# transformers 5 is newer than anything bert-score was written for. Without a lower bound uv
+# would pick a version from 2022.
+bertscore = ["bert-score>=0.3.13", "transformers>=4.45,<5"]
 judge = ["google-genai>=1.0", "pydantic>=2.0"]
 # Needs an NVIDIA GPU and nvcc. Without it the pure PyTorch Mamba is used.
 mamba = ["mamba-ssm>=2.2"]
